@@ -1,11 +1,34 @@
+import os
+
 import streamlit as st
+
 from game.board import Board
+from game.minimax import MinimaxPlayer
 from game.players import RandomPlayer, RulePlayer
 
-st.set_page_config(page_title="Connect Four", page_icon="🔴")
+MODEL_PATH = "models/ppo_connect4.zip"
+
+st.set_page_config(page_title="Connect Four AI", page_icon="🔴")
 
 SYMBOLS = {0: "⚪", 1: "🔴", 2: "🟡"}
-AI_PLAYERS = {"Random": RandomPlayer(), "Rule-based": RulePlayer()}
+
+
+@st.cache_resource
+def load_ai_players():
+    players = {
+        "Random": RandomPlayer(),
+        "Rule-based": RulePlayer(),
+        "Minimax (Easy)": MinimaxPlayer(depth=2),
+        "Minimax (Medium)": MinimaxPlayer(depth=4),
+        "Minimax (Hard)": MinimaxPlayer(depth=6),
+    }
+    if os.path.exists(MODEL_PATH):
+        from agents.ppo_player import PPOPlayer
+        players["RL Agent (PPO)"] = PPOPlayer(MODEL_PATH)
+    return players
+
+
+AI_PLAYERS = load_ai_players()
 
 if "board" not in st.session_state:
     st.session_state.board = Board()
@@ -30,7 +53,7 @@ def play(col):
 st.sidebar.header("Game setup")
 opponent = st.sidebar.selectbox(
     "Opponent",
-    ["Human", "Random", "Rule-based"],
+    ["Human"] + list(AI_PLAYERS.keys()),
     key="opponent",
     on_change=new_game,
 )
@@ -41,12 +64,15 @@ if opponent == "Human":
 else:
     name2 = f"Computer ({opponent})"
 
+if "RL Agent (PPO)" not in AI_PLAYERS:
+    st.sidebar.caption("RL agent not found. Run python -m agents.train_ppo to train it.")
+
 NAMES = {1: f"{name1} (red)", 2: f"{name2} (yellow)"}
 
 board = st.session_state.board
 winner = board.check_winner()
 
-st.title("Connect Four")
+st.title("Connect Four AI")
 
 if winner:
     st.success(f"{NAMES[winner]} wins!")

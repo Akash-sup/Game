@@ -1,0 +1,11 @@
+agent,opponent,wins,draws,losses,win_rate_percent
+PPO agent,Random,90,0,10,90.0
+PPO agent,Rule-based,86,0,14,86.0
+PPO agent,Minimax depth 2,70,0,30,70.0
+PPO agent,Minimax depth 4,23,0,77,23.0
+Rule-based,Random,99,0,1,99.0
+Rule-based,Minimax depth 2,6,0,94,6.0
+Rule-based,Minimax depth 4,0,0,100,0.0
+Minimax depth 4,Random,100,0,0,100.0
+Minimax depth 4,Rule-based,97,1,2,97.0
+Minimax depth 4,Minimax depth 2,73,4,23,73.0

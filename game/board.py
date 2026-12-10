@@ -30,18 +30,16 @@ class Board:
         return new_board
 
     def check_winner(self):
-        directions = [(0, 1), (1, 0), (1, 1), (1, -1)]
-        for r in range(self.ROWS):
-            for c in range(self.COLS):
-                player = self.board[r][c]
-                if player == 0:
-                    continue
-                for dr, dc in directions:
-                    end_r = r + 3 * dr
-                    end_c = c + 3 * dc
-                    if 0 <= end_r < self.ROWS and 0 <= end_c < self.COLS:
-                        if all(self.board[r + i * dr][c + i * dc] == player for i in range(4)):
-                            return int(player)
+        for player in (1, 2):
+            m = self.board == player
+            if (m[:, :-3] & m[:, 1:-2] & m[:, 2:-1] & m[:, 3:]).any():
+                return player
+            if (m[:-3, :] & m[1:-2, :] & m[2:-1, :] & m[3:, :]).any():
+                return player
+            if (m[:-3, :-3] & m[1:-2, 1:-2] & m[2:-1, 2:-1] & m[3:, 3:]).any():
+                return player
+            if (m[3:, :-3] & m[2:-1, 1:-2] & m[1:-2, 2:-1] & m[:-3, 3:]).any():
+                return player
         return 0
 
     def is_draw(self):
